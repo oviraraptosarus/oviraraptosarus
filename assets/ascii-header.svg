@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 164" width="840" height="164" role="img" aria-label="VRK ASCII Terminal Header">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="55%" stop-color="#11161f"/>
+      <stop offset="100%" stop-color="#0a0e13"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#58a6ff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.6" fill="#30363d" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="840" height="164" rx="10" fill="url(#bg)" stroke="#30363d" stroke-width="1.2"/>
+  <rect width="840" height="164" rx="10" fill="url(#grid)"/>
+
+  <!-- Inner ASCII frame -->
+  <rect x="14" y="14" width="812" height="136" rx="4" fill="none" stroke="#262c36" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="26" y="6" width="246" height="16" fill="#0d1117"/>
+  <text x="34" y="18" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="0.06em">
+    [ SYS::VRK // @oviraraptosarus ]
+  </text>
+  <rect x="652" y="6" width="160" height="16" fill="#0d1117"/>
+  <circle cx="666" cy="14" r="3.2" fill="#00ff41">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="676" y="18" fill="#00ff41" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" letter-spacing="0.08em">
+    STATUS: SHIPPING
+  </text>
+
+  <!-- Subtle animated scanline sweep -->
+  <rect x="0" y="-36" width="840" height="36" fill="url(#scan)">
+    <animate attributeName="y" from="-36" to="170" dur="4.2s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- Pure ASCII Art Monogram (zero font fallback / box-glyph artifacts) -->
+  <g fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5" font-weight="700">
+    <text x="28" y="54">##&#160;&#160;&#160;&#160;&#160;##&#160;########&#160;&#160;##&#160;&#160;&#160;&#160;##</text>
+    <text x="28" y="70">##&#160;&#160;&#160;&#160;&#160;##&#160;##&#160;&#160;&#160;&#160;&#160;##&#160;##&#160;&#160;&#160;##&#160;</text>
+    <text x="28" y="86">##&#160;&#160;&#160;&#160;&#160;##&#160;##&#160;&#160;&#160;&#160;&#160;##&#160;##&#160;&#160;##&#160;&#160;</text>
+    <text x="28" y="102">##&#160;&#160;&#160;&#160;&#160;##&#160;########&#160;&#160;#####&#160;&#160;&#160;</text>
+    <text x="28" y="118">&#160;##&#160;&#160;&#160;##&#160;&#160;##&#160;&#160;&#160;##&#160;&#160;&#160;##&#160;&#160;##&#160;&#160;</text>
+    <text x="28" y="134" fill="#8b949e">&#160;&#160;&#160;###&#160;&#160;&#160;&#160;##&#160;&#160;&#160;&#160;&#160;##&#160;##&#160;&#160;&#160;&#160;##</text>
+  </g>
+
+  <!-- Vertical separator -->
+  <line x1="278" y1="38" x2="278" y2="136" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Right Identity & Blinking Terminal Prompt -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+    <text x="300" y="56" fill="#58a6ff" font-size="11.5" font-weight="600" letter-spacing="0.16em">SYSTEMS ARCHITECT · INDIA</text>
+    <text x="300" y="84" fill="#e6edf3" font-size="19" font-weight="700">Building systems that don't break at 2am.</text>
+    <text x="300" y="109" fill="#8b949e" font-size="12.5">$ cat ethos.txt -&gt; Root-cause architecture. Zero clutter.</text>
+    <text x="300" y="130" fill="#00ff41" font-size="12">&gt; ./run --mode=production --quality=first-principles <tspan>
+      <animate attributeName="opacity" values="1;1;0;0" dur="1s" repeatCount="indefinite"/>_</tspan>
+    </text>
+  </g>
+</svg>

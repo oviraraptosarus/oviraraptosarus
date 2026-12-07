@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minato vs Obito — Canvas2D ASCII &amp; Dither Engine</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .frame {
+      position: relative;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0d1117;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    canvas { display: block; max-width: 100%; height: auto; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+      font-size: 12px;
+      color: #8b949e;
+    }
+    .hud strong { color: #f0f6fc; }
+    .hud select {
+      background: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <canvas id="out" width="840" height="472"></canvas>
+    <div class="hud" id="hud">
+      <span><strong>[SYS::ASCII_2D]</strong> preset="minato_obito" · style=ripple · cell=6px</span>
+      <label>Mode:
+        <select id="modeSel">
+          <option value="dither" selected>dither</option>
+          <option value="characters">characters (binary)</option>
+          <option value="halfblocks">halfblocks</option>
+          <option value="dots">dots</option>
+          <option value="mosaic">mosaic</option>
+          <option value="matrix">matrix</option>
+          <option value="contour">contour</option>
+          <option value="hatch">hatch</option>
+          <option value="hexdump">hexdump</option>
+          <option value="braille">braille</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <script>
+    const PARAMS = {
+      renderMode: "dither",
+      bgMode: "solid",
+      bgBlur: 12,
+      bgOpacity: 80,
+      cellSize: 6,
+      coverage: 100,
+      invert: false,
+      styleBlend: "source-over",
+      charSet: "binary",
+      customChars: "",
+      brightness: -3,
+      contrast: 115,
+      edgeEmphasis: 40,
+      density: 0,
+      toneCurve: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+      tint: "#4f4f4f",
+      tintOpacity: 26,
+      overlayBlend: "overlay",
+      saturation: 0,
+      grayscale: 0,
+      blurType: "off",
+      blurAmount: 35,
+      pfx: {
+        vignette: { enabled: false, intensity: 38 },
+        scanLines: { enabled: false, intensity: 28 },
+        chromatic: { enabled: false, intensity: 40 },
+        bloom: { enabled: false, intensity: 60 },
+        filmGrain: { enabled: false, intensity: 40 },
+        glitch: { enabled: false, intensity: 20 },
+        pixelate: { enabled: false, intensity: 0 },
+        halftone: { enabled: false, intensity: 20 },
+        filmDust: { enabled: false, intensity: 20 }
+      },
+      animated: true,
+      animStyle: "ripple",
+      animSpeed: { enabled: true, intensity: 108 },
+      animIntensity: { enabled: true, intensity: 3 },
+      lights: { enabled: false, points: [] },
+      mask: { enabled: false, invert: false, dataUrl: null }
+    };
+
+    const CHAR_SETS = {
+      binary: "01",
+      ascii: " .:-=+*#%@",
+      blocks: " ░▒▓█",
+      hex: "0123456789ABCDEF",
+      braille: " ⠀⠁⠃⠇⠏⠟⠿⣿"
+    };
+
+    const BAYER4 = [
+      [ 0,  8,  2, 10],
+      [12,  4, 14,  6],
+      [ 3, 11,  1,  9],
+      [15,  7, 13,  5]
+    ];
+
+    const out = document.getElementById("out");
+    const ctx = out.getContext("2d", { willReadFrequently: true });
+    const sampleCanvas = document.createElement("canvas");
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+    const workCanvas = document.createElement("canvas");
+    const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+
+    let srcImg = new Image();
+    let imgReady = false;
+    let matrixDrops = [];
+
+    function evalToneCurve(t, pts) {
+      if (!pts || pts.length < 2) return t;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (t >= a.x && t <= b.x) {
+          const span = Math.max(1e-5, b.x - a.x);
+          return a.y + ((t - a.x) / span) * (b.y - a.y);
+        }
+      }
+      return t;
+    }
+
+    function clampByte(v) { return v < 0 ? 0 : v > 255 ? 255 : v | 0; }
+
+    function hash2(gx, gy) {
+      const n = Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function applyColorGrade(targetCtx, w, h, p) {
+      const imgData = targetCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const bShift = (p.brightness || 0) * 2.55;
+      const cFactor = (p.contrast || 100) / 100;
+      const satMult = Math.max(0, 1 + (p.saturation || 0) / 100);
+      const grayAmt = Math.min(1, Math.max(0, (p.grayscale || 0) / 100));
+
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        // Step 4a: toneCurve + brightness + contrast
+        r = evalToneCurve(clampByte(r + bShift) / 255, p.toneCurve) * 255;
+        g = evalToneCurve(clampByte(g + bShift) / 255, p.toneCurve) * 255;
+        b = evalToneCurve(clampByte(b + bShift) / 255, p.toneCurve) * 255;
+
+        r = (r - 128) * cFactor + 128;
+        g = (g - 128) * cFactor + 128;
+        b = (b - 128) * cFactor + 128;
+
+        // Step 4b: saturation & grayscale
+        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = l + (r - l) * satMult;
+        g = l + (g - l) * satMult;
+        b = l + (b - l) * satMult;
+
+        if (grayAmt > 0) {
+          const gl = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = r * (1 - grayAmt) + gl * grayAmt;
+          g = g * (1 - grayAmt) + gl * grayAmt;
+          b = b * (1 - grayAmt) + gl * grayAmt;
+        }
+        d[i] = clampByte(r);
+        d[i + 1] = clampByte(g);
+        d[i + 2] = clampByte(b);
+      }
+      targetCtx.putImageData(imgData, 0, 0);
+
+      // Step 4c: tint via overlayBlend
+      if (p.tint && (p.tintOpacity || 0) > 0) {
+        targetCtx.save();
+        targetCtx.globalAlpha = Math.min(1, Math.max(0, p.tintOpacity / 100));
+        targetCtx.globalCompositeOperation = p.overlayBlend || "overlay";
+        targetCtx.fillStyle = p.tint;
+        targetCtx.fillRect(0, 0, w, h);
+        targetCtx.restore();
+      }
+    }
+
+    function drawPrimitive(tCtx, mode, x, y, s, r, g, b, lum, edge, gx, gy, phaseRad, p) {
+      const chars = p.customChars || CHAR_SETS[p.charSet] || CHAR_SETS.binary;
+      const effLum = Math.max(0, Math.min(1, lum));
+      const color = `rgb(${r},${g},${b})`;
+      tCtx.fillStyle = color;
+      tCtx.strokeStyle = color;
+
+      if (mode === "dither") {
+        // 2x2 sub-cell Bayer ordered dither inside cellSize for crisp anime silhouettes + moon glow
+        const sub = Math.max(2, s / 2);
+        const boost = Math.min(1, effLum * 1.15 + edge * 0.45);
+        for (let sy = 0; sy < 2; sy++) {
+          for (let sx = 0; sx < 2; sx++) {
+            const bx = (gx * 2 + sx) & 3;
+            const by = (gy * 2 + sy) & 3;
+            const thresh = (BAYER4[by][bx] + 0.5) / 16;
+            const dx = (gx * 2 + sx) - 140;
+            const dy = (gy * 2 + sy) - 70;
+            const dist = Math.hypot(dx, dy);
+            const rippleMod = p.animated
+              ? Math.sin(dist * 0.24 - phaseRad) * ((p.animIntensity?.intensity || 3) * 0.025)
+              : 0;
+            if (boost + rippleMod > thresh) {
+              const alpha = Math.min(1, 0.35 + boost * 0.72);
+              tCtx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+              tCtx.fillRect(x + sx * sub, y + sy * sub, Math.max(1.5, sub - 0.35), Math.max(1.5, sub - 0.35));
+            }
+          }
+        }
+        return;
+      }
+
+      if (mode === "characters" || mode === "hexdump") {
+        const setStr = mode === "hexdump" ? CHAR_SETS.hex : chars;
+        const idx = mode === "binary" || p.charSet === "binary"
+          ? ((gx + gy + (effLum > 0.45 ? 1 : 0)) & 1)
+          : Math.min(setStr.length - 1, Math.floor(effLum * setStr.length));
+        const ch = setStr[idx] || "1";
+        tCtx.font = `700 ${Math.max(6, Math.round(s * 1.15))}px ui-monospace, monospace`;
+        tCtx.textBaseline = "top";
+        tCtx.fillText(ch, x, y);
+        return;
+      }
+
+      if (mode === "matrix") {
+        const drop = (matrixDrops[gx] || 0);
+        const dist = Math.abs((gy - (drop + phaseRad * 4)) % 36);
+        const boost = dist < 4 ? 1.5 : 0.75;
+        const gr = clampByte(r * 0.18);
+        const gg = clampByte(Math.min(255, g * boost + 75 * effLum));
+        const gb = clampByte(b * 0.35);
+        tCtx.fillStyle = `rgb(${gr},${gg},${gb})`;
+        tCtx.font = `700 ${Math.max(6, s)}px ui-monospace, monospace`;
+        tCtx.fillText(CHAR_SETS.hex[(gx * 3 + gy) % 16], x, y);
+        return;
+      }
+
+      if (mode === "halfblocks") {
+        tCtx.fillRect(x, y, s, s * 0.48);
+        tCtx.fillStyle = `rgba(${r},${g},${b},0.72)`;
+        tCtx.fillRect(x, y + s * 0.5, s, s * 0.48);
+        return;
+      }
+
+      if (mode === "dots" || mode === "bubbles") {
+        const rad = Math.max(0.8, (s * 0.5) * Math.max(0.18, effLum));
+        tCtx.beginPath();
+        tCtx.arc(x + s / 2, y + s / 2, rad, 0, Math.PI * 2);
+        if (mode === "bubbles") { tCtx.lineWidth = 1; tCtx.stroke(); } else { tCtx.fill(); }
+        return;
+      }
+
+      if (mode === "hatch" || mode === "lines" || mode === "diagonal") {
+        tCtx.lineWidth = Math.max(0.7, effLum * 1.8);
+        tCtx.beginPath();
+        tCtx.moveTo(x, y + s);
+        tCtx.lineTo(x + s, y);
+        if (mode === "hatch" && effLum > 0.45) {
+          tCtx.moveTo(x, y);
+          tCtx.lineTo(x + s, y + s);
+        }
+        tCtx.stroke();
+        return;
+      }
+
+      if (mode === "contour") {
+        if (Math.sin(effLum * 18) > 0.25 || edge > 0.25) {
+          tCtx.fillRect(x, y + s * 0.4, s, 1.3);
+        }
+        return;
+      }
+
+      if (mode === "braille") {
+        const bi = Math.min(CHAR_SETS.braille.length - 1, Math.floor(effLum * CHAR_SETS.braille.length));
+        tCtx.font = `${Math.max(6, s + 1)}px ui-monospace, monospace`;
+        tCtx.fillText(CHAR_SETS.braille[bi], x, y);
+        return;
+      }
+
+      // mosaic / pixel / rings / cross / diamond / lego / voxel fallback shapes
+      const pad = mode === "mosaic" ? 0.6 : 0;
+      tCtx.fillRect(x + pad, y + pad, Math.max(1, s - pad * 2), Math.max(1, s - pad * 2));
+    }
+
+    function renderFrame(phase) {
+      if (!imgReady) return;
+      const W = out.width;
+      const H = out.height;
+      const p = PARAMS;
+      const phaseRad = phase * Math.PI * 2;
+      sampleCanvas.width = W;
+      sampleCanvas.height = H;
+      workCanvas.width = W;
+      workCanvas.height = H;
+
+      // Step 1: Background layer (bgMode / bgBlur / bgOpacity)
+      ctx.clearRect(0, 0, W, H);
+      if (p.bgMode === "solid") {
+        ctx.fillStyle = "#0d1117";
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.drawImage(srcImg, 0, 0, W, H);
+        ctx.restore();
+      } else if (p.bgMode === "blurred") {
+        ctx.save();
+        ctx.globalAlpha = (p.bgOpacity || 80) / 100;
+        ctx.filter = `blur(${p.bgBlur || 12}px)`;
+        ctx.drawImage(srcImg, 0, 0, W, H);
+        ctx.restore();
+      } else if (p.bgMode === "original") {
+        ctx.save();
+        ctx.globalAlpha = (p.bgOpacity || 80) / 100;
+        ctx.drawImage(srcImg, 0, 0, W, H);
+        ctx.restore();
+      }
+
+      // Draw & sample source grid
+      sampleCtx.drawImage(srcImg, 0, 0, W, H);
+      const srcPixels = sampleCtx.getImageData(0, 0, W, H).data;
+
+      // Step 2 & 3: Divide into cellSize grid + sample average color/luminance + edgeEmphasis
+      const s = Math.max(3, p.cellSize || 6);
+      const cols = Math.floor(W / s);
+      const rows = Math.floor(H / s);
+      if (matrixDrops.length !== cols) {
+        matrixDrops = Array.from({ length: cols }, (_, c) => (c * 7) % rows);
+      }
+
+      const lums = new Float32Array(cols * rows);
+      const rgbs = new Uint8ClampedArray(cols * rows * 3);
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let py = 0; py < s; py++) {
+            const yy = gy * s + py;
+            for (let px = 0; px < s; px++) {
+              const xx = gx * s + px;
+              const idx = (yy * W + xx) * 4;
+              sr += srcPixels[idx];
+              sg += srcPixels[idx + 1];
+              sb += srcPixels[idx + 2];
+              cnt++;
+            }
+          }
+          const r = sr / cnt, g = sg / cnt, b = sb / cnt;
+          const cellIdx = gy * cols + gx;
+          rgbs[cellIdx * 3] = r;
+          rgbs[cellIdx * 3 + 1] = g;
+          rgbs[cellIdx * 3 + 2] = b;
+          let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          if (p.invert) lum = 1 - lum;
+          lums[cellIdx] = lum;
+        }
+      }
+
+      workCtx.clearRect(0, 0, W, H);
+      workCtx.save();
+      workCtx.globalCompositeOperation = p.styleBlend || "source-over";
+      const cov = (p.coverage ?? 100) / 100;
+      const edgeGain = (p.edgeEmphasis || 0) / 100;
+      const cx = cols * 0.5, cy = rows * 0.44;
+      const amp = p.animIntensity?.enabled ? (p.animIntensity.intensity || 3) : 0;
+
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          if (cov < 1 && hash2(gx, gy) > cov) continue;
+          const ci = gy * cols + gx;
+          let lum = lums[ci];
+
+          // Edge detection (Sobel gradient magnitude over cell grid)
+          const lL = lums[gy * cols + Math.max(0, gx - 1)];
+          const lR = lums[gy * cols + Math.min(cols - 1, gx + 1)];
+          const lU = lums[Math.max(0, gy - 1) * cols + gx];
+          const lD = lums[Math.min(rows - 1, gy + 1) * cols + gx];
+          const edge = Math.min(1, Math.hypot(lR - lL, lD - lU) * 1.9) * edgeGain;
+
+          // Step 8: animStyle displacement / luminance pulse (ripple / wave / pulse / shimmer / flicker)
+          let ox = 0, oy = 0, lumShift = 0;
+          if (p.animated && amp > 0) {
+            const dx = gx - cx, dy = gy - cy;
+            const rDist = Math.hypot(dx, dy);
+            if (p.animStyle === "ripple") {
+              const wave = Math.sin(rDist * 0.28 - phaseRad);
+              const nrm = rDist > 0.01 ? 1 / rDist : 0;
+              ox = dx * nrm * wave * (amp * 0.42);
+              oy = dy * nrm * wave * (amp * 0.42);
+              lumShift = wave * 0.055;
+            } else if (p.animStyle === "wave") {
+              oy = Math.sin(gx * 0.25 - phaseRad) * amp * 0.6;
+            } else if (p.animStyle === "pulse") {
+              lumShift = Math.sin(phaseRad) * 0.08;
+            } else if (p.animStyle === "shimmer") {
+              lumShift = Math.sin(gx * 0.4 + gy * 0.3 - phaseRad) * 0.08;
+            } else if (p.animStyle === "flicker") {
+              lumShift = (hash2(gx + Math.floor(phase * 12), gy) - 0.5) * 0.1;
+            }
+          }
+
+          let r = rgbs[ci * 3], g = rgbs[ci * 3 + 1], b = rgbs[ci * 3 + 2];
+          if (edge > 0.02) {
+            const boost = 1 + edge * 0.65;
+            r = clampByte(r * boost + 18 * edge);
+            g = clampByte(g * boost + 18 * edge);
+            b = clampByte(b * boost + 18 * edge);
+          }
+          drawPrimitive(
+            workCtx,
+            p.renderMode,
+            gx * s + ox,
+            gy * s + oy,
+            s,
+            r,
+            g,
+            b,
+            Math.max(0, Math.min(1, lum + edge * 0.25 + lumShift)),
+            edge,
+            gx,
+            gy,
+            phaseRad,
+            p
+          );
+        }
+      }
+      workCtx.restore();
+
+      // Step 4: Color adjustments on generated layer
+      applyColorGrade(workCtx, W, H, p);
+
+      // Composite graded primitive layer onto background
+      ctx.drawImage(workCanvas, 0, 0);
+
+      // Step 5: PFX hooks (scanLines, vignette, bloom, chromatic, filmGrain, glitch, halftone, pixelate, filmDust)
+      const pfx = p.pfx || {};
+      if (pfx.scanLines?.enabled) {
+        ctx.fillStyle = `rgba(0,0,0,${(pfx.scanLines.intensity / 100) * 0.45})`;
+        for (let yy = 0; yy < H; yy += 3) ctx.fillRect(0, yy, W, 1);
+      }
+      if (pfx.vignette?.enabled) {
+        const grad = ctx.createRadialGradient(W / 2, H / 2, W * 0.22, W / 2, H / 2, W * 0.65);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, `rgba(0,0,0,${(pfx.vignette.intensity / 100) * 0.85})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Step 6: Lights hook
+      if (p.lights?.enabled && Array.isArray(p.lights.points)) {
+        for (const pt of p.lights.points) {
+          const lx = pt.x * W, ly = pt.y * H, rad = (pt.radius || 0.2) * W;
+          const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, rad);
+          lg.addColorStop(0, `rgba(255,215,140,${(pt.intensity || 50) / 100})`);
+          lg.addColorStop(1, "rgba(255,215,140,0)");
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+    }
+
+    window.renderAtPhase = renderFrame;
+    window.__ASCII_READY__ = false;
+
+    document.getElementById("modeSel").addEventListener("change", (e) => {
+      PARAMS.renderMode = e.target.value;
+      renderFrame(0);
+    });
+
+    srcImg.onload = () => {
+      imgReady = true;
+      window.__ASCII_READY__ = true;
+      renderFrame(0);
+      if (!window.__MANUAL_CAPTURE__ && PARAMS.animated) {
+        let start = performance.now();
+        const periodMs = (100 / Math.max(10, PARAMS.animSpeed?.intensity || 100)) * 2200;
+        const tick = (now) => {
+          const phase = ((now - start) % periodMs) / periodMs;
+          renderFrame(phase);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    };
+    srcImg.src = "./minato-obito-source.jpg";
+  </script>
+</body>
+</html>
