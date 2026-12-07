@@ -1,87 +1,94 @@
 <div align="center">
-  <img src="assets/ascii-header.svg" alt="VRK ASCII Terminal Header" width="100%" />
+  <img src="assets/landing-nav.svg" alt="VRK.SYS Navigation" width="100%" />
+</div>
+
+<br/>
+
+<p align="center">
+  <img src="assets/hero-copy.svg" alt="Sri Vamsi Reddy Karri — Systems Architect" width="48.5%" />
+  &nbsp;
+  <a href="assets/vrk-portrait-ascii.html"><img src="assets/vrk-portrait-ascii.gif" alt="Sri Vamsi Reddy Karri — Canvas2D ASCII & Dither Portrait" width="48.5%" /></a>
+</p>
+
+<div align="center">
+  <a href="https://github.com/oviraraptosarus/dcuboid-studio"><img src="https://img.shields.io/badge/EXPLORE_FLAGSHIP-DCuboid_Studio-38bdf8?style=for-the-badge&logo=github&logoColor=white&labelColor=0d1117" alt="Explore DCuboid Studio" /></a>
+  &nbsp;
+  <a href="assets/vrk-portrait-ascii.html"><img src="https://img.shields.io/badge/LIVE_ENGINE-Canvas2D_ASCII_Shader-00ff41?style=for-the-badge&logo=html5&logoColor=white&labelColor=0d1117" alt="Inspect Portrait Canvas2D Shader" /></a>
+  &nbsp;
+  <a href="https://github.com/oviraraptosarus/duxio-client-acquisition-os"><img src="https://img.shields.io/badge/AUTOMATION-Duxio_Acquisition_OS-c084fc?style=for-the-badge&logo=python&logoColor=white&labelColor=0d1117" alt="Explore Duxio" /></a>
 </div>
 
 <br/>
 
 <div align="center">
-  <a href="assets/minato-obito-ascii.html">
-    <img src="assets/minato-obito-ascii.gif" alt="Minato vs Obito Canvas2D Dither-Ripple ASCII Art" width="100%" />
-  </a>
-  <br/>
-  <sub><code>[ RENDER::CANVAS2D ] preset="minato_obito" · mode=dither · cell=6px · edge=40 · anim=ripple · </code><a href="assets/minato-obito-ascii.html"><code>inspect engine source</code></a></sub>
+  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
+</div>
+
+## `[ 01 // FEATURED SYSTEMS ]`
+
+<p align="center">
+  <a href="https://github.com/oviraraptosarus/dcuboid-studio"><img src="assets/card-dcuboid.svg" alt="DCuboid Studio" width="48.5%" /></a>
+  &nbsp;
+  <a href="https://github.com/oviraraptosarus/workoutos-v2"><img src="assets/card-workout.svg" alt="Workout OS" width="48.5%" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/oviraraptosarus/duxio-client-acquisition-os"><img src="assets/card-duxio.svg" alt="Duxio Acquisition OS" width="48.5%" /></a>
+  &nbsp;
+  <a href="https://github.com/oviraraptosarus/apple-design-system"><img src="assets/card-apple.svg" alt="Apple Design System Catalog" width="48.5%" /></a>
+</p>
+
+<div align="center">
+  <sub><code>"Is this something a multi-trillion dollar company would ship? If it's clumsy, it's rejected."</code></sub>
 </div>
 
 <br/>
+
+<div align="center">
+  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
+</div>
+
+## `[ 02 // CANVAS2D ASCII & DITHER LAB ]`
+
+<div align="center">
+  <a href="assets/minato-obito-ascii.html">
+    <img src="assets/minato-obito-ascii.gif" alt="Minato vs Obito Canvas2D Dither-Ripple Effect" width="96%" />
+  </a>
+  <br/>
+  <sub><code>[ SHADER::MINATO_OBITO ] Bayer 4x4 dither · cellSize=6 · edgeEmphasis=40 · ripple wave · </code><a href="assets/minato-obito-ascii.html"><code>Canvas2D Source</code></a></sub>
+</div>
+
+<br/>
+
+<div align="center">
+  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
+</div>
+
+## `[ 03 // ENGINEERING STACK ]`
+
+<div align="center">
+  <img src="https://skillicons.dev/icons?i=ts,nextjs,react,tailwind,python,fastapi,nodejs,postgres,redis,docker,git,github,vscode,vercel,linux,bash&theme=dark&perline=8" alt="Core Engineering Stack" />
+</div>
+
+<br/>
+
+<div align="center">
+  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
+</div>
+
+## `[ 04 // LIVE GITHUB TELEMETRY ]`
 
 <div align="center">
   <a href="https://github.com/oviraraptosarus">
     <img src="https://komarev.com/ghpvc/?username=oviraraptosarus&style=flat-square&color=161b22&label=PROFILE+VIEWS" alt="Profile views" />
   </a>
   &nbsp;
-  <img src="https://img.shields.io/badge/STATUS-SHIPPING-00ff41?style=flat-square&labelColor=161b22" alt="Status" />
-  &nbsp;
   <img src="https://img.shields.io/badge/REGION-INDIA-e6edf3?style=flat-square&labelColor=161b22" alt="India" />
   &nbsp;
-  <img src="https://img.shields.io/badge/MODE-ASCII%20TERMINAL-58a6ff?style=flat-square&labelColor=161b22" alt="ASCII Mode" />
+  <img src="https://img.shields.io/badge/ARCHITECTURE-FIRST_PRINCIPLES-38bdf8?style=flat-square&labelColor=161b22" alt="Architecture" />
 </div>
 
 <br/>
-
-<div align="center">
-  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
-</div>
-
-## `[ 01 // ACTIVE SYSTEMS ]`
-
-```text
-+======================================================================================+
-|  SYS.TARGET   :: AI-POWERED SYSTEMS & ARCHITECTURAL WEB PRODUCTS                     |
-|  DISCIPLINE   :: Root-cause solutions, zero duct-tape patches, deterministic UX      |
-+======================================================================================+
-```
-
-| Module | System | Focus |
-| :--- | :--- | :--- |
-| `[ A ]` | **[DCuboid Studio](https://github.com/oviraraptosarus/dcuboid-studio)** | Art-directed AI website & WordPress generation engine (`8-stage` orchestration, Playwright naturalness critic, Elementor Free bridge) |
-| `[ B ]` | **[Workout OS](https://github.com/oviraraptosarus/workoutos-v2)** | Voice-first AI fitness & life tracking built on deterministic state machines around Android Web Speech edge cases |
-| `[ C ]` | **[Duxio Acquisition OS](https://github.com/oviraraptosarus/duxio-client-acquisition-os)** | B2B client acquisition engine with autonomous outreach & pipeline automation |
-| `[ D ]` | **[Apple Design System Catalog](https://github.com/oviraraptosarus/apple-design-system)** | Documented HIG reference catalog — foundations, components, typography & spatial tokens |
-
-```text
-> "Is this something a multi-trillion dollar company would ship? If it's clumsy, it's rejected."
-```
-
-<div align="center">
-  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
-</div>
-
-## `[ 02 // CORE STACK MATRIX ]`
-
-```text
-+------------------------+-------------------------------------------------------------+
-| RUNTIME / FRONTEND     | TypeScript · React 19 · Next.js · Tailwind · Framer Motion  |
-| BACKEND / AI ORCH.     | Python · FastAPI · Node.js · PostgreSQL · SQLite · Redis    |
-| BROWSER / VERIFICATION | Playwright Chromium · Canvas2D · GSAP · WP REST / Elementor |
-| INFRA / TOOLING        | Git · GitHub Actions · Docker · Vercel · Linux · Bash       |
-+------------------------+-------------------------------------------------------------+
-```
-
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=ts,nextjs,react,tailwind,python,fastapi,nodejs,postgres,redis,docker&theme=dark&perline=10" alt="Tech Stack" />
-</div>
-
-<br/>
-
-<div align="center">
-  <img src="https://skillicons.dev/icons?i=git,github,vscode,vercel,linux,bash&theme=dark&perline=6" alt="Tools" />
-</div>
-
-<div align="center">
-  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
-</div>
-
-## `[ 03 // TELEMETRY & COMMIT GRIDS ]`
 
 <div align="center">
   <img src="https://streak-stats.demolab.com?user=oviraraptosarus&theme=github-dark-blue&background=0d1117&border=30363d&ring=58a6ff&fire=00ff41&currStreakLabel=58a6ff&date_format=j%20M%5B%20Y%5D&mode=weekly&card_width=500" alt="GitHub Streak" />
@@ -101,11 +108,7 @@
   <img src="https://github-profile-trophy.vercel.app/?username=oviraraptosarus&theme=gitdimmed&no-bg=true&row=1&column=6" alt="Trophies" />
 </div>
 
-<div align="center">
-  <img src="assets/ascii-divider.svg" alt="Divider" width="100%" />
-</div>
-
-## `[ 04 // CONTRIBUTION TOPOLOGY ]`
+<br/>
 
 <div align="center">
   <img src="profile-3d-contrib/profile-night-rainbow.svg" alt="3D Profile Graph" width="100%" />
@@ -123,8 +126,6 @@
 
 <br/>
 
-```text
-+======================================================================================+
-| EOF // @oviraraptosarus · Canvas2D Dither Engine + ASCII Terminal Profile            |
-+======================================================================================+
-```
+<div align="center">
+  <img src="assets/ascii-header.svg" alt="VRK Footer Terminal Block" width="100%" />
+</div>
