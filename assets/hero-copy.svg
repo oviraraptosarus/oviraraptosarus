@@ -1,68 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" width="480" height="500" role="img" aria-label="VRK Hero Introduction">
-  <defs>
-    <linearGradient id="hbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1117"/>
-      <stop offset="100%" stop-color="#111722"/>
-    </linearGradient>
-    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="0.7" fill="#30363d" opacity="0.55"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" width="480" height="500" role="img" aria-label="Sri Vamsi Reddy Karri">
+  <rect width="480" height="500" rx="14" fill="#0d1117" stroke="#262c36" stroke-width="1.2"/>
 
-  <rect width="480" height="500" rx="14" fill="url(#hbg)" stroke="#262c36" stroke-width="1.2"/>
-  <rect width="480" height="500" rx="14" fill="url(#dots)"/>
-
-  <!-- Eyebrow Pill -->
-  <rect x="28" y="34" width="278" height="26" rx="13" fill="#111c2d" stroke="#1e3a5f"/>
-  <circle cx="44" cy="47" r="3.5" fill="#38bdf8">
-    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
-  </circle>
-  <text x="56" y="51" fill="#bae6fd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="0.1em">
-    SYSTEMS ARCHITECT · INDIA
+  <!-- Plain editorial header -->
+  <text x="34" y="54" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="500">
+    Sri Vamsi Reddy Karri · India
   </text>
 
-  <!-- Hero Headline -->
-  <text x="28" y="112" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.03em">
-    Sri Vamsi
+  <!-- User's own real voice headline -->
+  <text x="34" y="114" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.03em">
+    Building systems that
   </text>
-  <text x="28" y="156" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.03em">
-    Reddy Karri
-  </text>
-  <text x="28" y="196" fill="#38bdf8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.02em">
-    Systems that never break at 2am.
+  <text x="34" y="158" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.03em">
+    don't break at 2am.
   </text>
 
-  <!-- Concise Pitch -->
-  <text x="28" y="238" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5">
-    Designing AI production engines, voice-first apps,
+  <!-- Direct human copy matching his voice -->
+  <text x="34" y="210" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">
+    I work on AI software and web products where the UI only
   </text>
-  <text x="28" y="260" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5">
-    and autonomous revenue pipelines built for real-world
+  <text x="34" y="234" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">
+    feels effortless because the backend handles the messy
   </text>
-  <text x="28" y="282" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5">
-    edge cases. Root-cause engineering. Zero clutter.
+  <text x="34" y="258" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15">
+    edge cases underneath. Root-cause fixes, no patches.
   </text>
 
-  <!-- 3 KPI Cards inside Hero -->
-  <g transform="translate(28, 314)" font-family="ui-monospace, monospace">
-    <rect width="134" height="66" rx="8" fill="#0d1117" stroke="#262c36"/>
-    <text x="14" y="28" fill="#f8fafc" font-size="20" font-weight="700">17+</text>
-    <text x="14" y="48" fill="#8b949e" font-size="10" letter-spacing="0.06em">PUBLIC SYSTEMS</text>
+  <!-- Clean index rows (no fake KPI boxes, no glowing dots) -->
+  <line x1="34" y1="296" x2="446" y2="296" stroke="#21262d" stroke-width="1"/>
 
-    <rect x="145" width="134" height="66" rx="8" fill="#0d1117" stroke="#262c36"/>
-    <text x="159" y="28" fill="#38bdf8" font-size="20" font-weight="700">8-STAGE</text>
-    <text x="159" y="48" fill="#8b949e" font-size="10" letter-spacing="0.06em">AI WEB ENGINE</text>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+    <text x="34" y="330" fill="#f0f6fc" font-weight="600">DCuboid Studio</text>
+    <text x="446" y="330" text-anchor="end" fill="#8b949e">AI WordPress Engine</text>
+    <line x1="34" y1="348" x2="446" y2="348" stroke="#161b22" stroke-width="1"/>
 
-    <rect x="290" width="134" height="66" rx="8" fill="#0d1117" stroke="#262c36"/>
-    <text x="304" y="28" fill="#00ff41" font-size="20" font-weight="700">ZERO</text>
-    <text x="304" y="48" fill="#8b949e" font-size="10" letter-spacing="0.06em">WORKAROUNDS</text>
+    <text x="34" y="376" fill="#f0f6fc" font-weight="600">Workout OS</text>
+    <text x="446" y="376" text-anchor="end" fill="#8b949e">Voice Fitness State Machine</text>
+    <line x1="34" y1="394" x2="446" y2="394" stroke="#161b22" stroke-width="1"/>
+
+    <text x="34" y="422" fill="#f0f6fc" font-weight="600">Duxio</text>
+    <text x="446" y="422" text-anchor="end" fill="#8b949e">B2B Acquisition Pipeline</text>
+    <line x1="34" y1="440" x2="446" y2="440" stroke="#161b22" stroke-width="1"/>
+
+    <text x="34" y="468" fill="#f0f6fc" font-weight="600">Canvas2D ASCII</text>
+    <text x="446" y="468" text-anchor="end" fill="#8b949e">Interactive Portrait Shader</text>
   </g>
-
-  <!-- Terminal Footer aligned with Portrait GIF badge -->
-  <line x1="28" y1="414" x2="452" y2="414" stroke="#21262d" stroke-width="1"/>
-  <rect x="28" y="434" width="424" height="36" rx="7" fill="#0b0f14" stroke="#30363d"/>
-  <text x="42" y="456" fill="#00ff41" font-family="ui-monospace, monospace" font-size="12">
-    &gt; ./ship --architecture=first-principles<tspan>
-      <animate attributeName="opacity" values="1;1;0;0" dur="1s" repeatCount="indefinite"/> _</tspan>
-  </text>
 </svg>

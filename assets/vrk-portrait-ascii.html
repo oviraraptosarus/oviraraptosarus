@@ -339,20 +339,6 @@
       sg.addColorStop(1, "rgba(88,166,255,0)");
       ctx.fillStyle = sg;
       ctx.fillRect(0, scanY - 14, W, 28);
-
-      ctx.fillStyle = "rgba(13,17,23,0.82)";
-      ctx.strokeStyle = "#30363d";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(14, H - 36, 224, 22, 6);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#58a6ff";
-      ctx.font = "700 10.5px ui-monospace, monospace";
-      ctx.textBaseline = "middle";
-      ctx.fillText(">_", 24, H - 24.5);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillText("SYS::VRK · DITHER_RIPPLE", 44, H - 24.5);
       ctx.restore();
 
       // Crisp rounded border matching hero-copy.svg card frame on GitHub

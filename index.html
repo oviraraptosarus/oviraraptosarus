@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Vamsi Reddy Karri — Systems & AI Web Products</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #111620;
+      --surface-hover: #171e2b;
+      --border: #222938;
+      --ink: #f0f4f8;
+      --muted: #8b95a5;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+    /* Minimal interactive topbar */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: rgba(17, 22, 32, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      margin-bottom: 36px;
+    }
+    .brand { font-weight: 700; font-size: 0.95rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a, .nav-links button {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s, background 0.15s;
+    }
+    .nav-links a:hover, .nav-links button:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
+    .haptic-press:active { transform: scale(0.96); }
+
+    /* Hero split */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 56px;
+    }
+    .hero-copy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .eyebrow {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 48ch;
+      margin: 0 0 28px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s, border-color 0.15s;
+    }
+    .btn-primary { background: var(--ink); color: var(--bg); }
+    .btn-primary:hover { background: #ffffff; }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-hover); border-color: #364154; }
+    .index-list {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .index-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .index-row strong { color: var(--ink); font-weight: 600; }
+
+    /* Interactive Canvas2D Portrait Card */
+    .canvas-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1117;
+      cursor: crosshair;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .controls {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+      background: #0e131c;
+    }
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      background: #141b26;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-family: ui-monospace, monospace;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .pill.active {
+      background: #1a273b;
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .sliders label { display: flex; flex-direction: column; gap: 4px; }
+    .sliders input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Projects Grid */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .sec-head span { color: var(--muted); font-size: 0.86rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s, background 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #364155;
+      background: var(--surface-hover);
+    }
+    .card:active { transform: scale(0.985); }
+    .card h3 { margin: 0 0 6px; font-size: 1.12rem; }
+    .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #6b7688;
+      font-family: ui-monospace, monospace;
+    }
+    .card-foot span:last-child { color: var(--accent); font-family: inherit; font-weight: 600; }
+
+    .foot {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    @media (max-width: 860px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .sliders { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand haptic-press" href="#top">Sri Vamsi Reddy Karri</a>
+      <div class="nav-links">
+        <a class="haptic-press" href="#work">Work</a>
+        <a class="haptic-press" href="https://github.com/oviraraptosarus">GitHub</a>
+        <button id="soundToggle" class="haptic-press" type="button" title="Toggle tactile micro-sound">Haptics: On</button>
+      </div>
+    </nav>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div>
+          <div class="eyebrow">India</div>
+          <h1>Building systems that don't break at 2am.</h1>
+          <p class="lead">
+            I work on AI software and web products where the UI only feels effortless because the backend handles the messy edge cases underneath. Root-cause engineering, zero duct tape.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary haptic-press" href="https://github.com/oviraraptosarus/dcuboid-studio">Explore DCuboid Studio</a>
+            <button id="swapSubjectBtn" class="btn btn-ghost haptic-press" type="button">Switch Shader Subject</button>
+          </div>
+        </div>
+        <div class="index-list">
+          <div class="index-row"><strong>DCuboid Studio</strong><span>AI WordPress Engine</span></div>
+          <div class="index-row"><strong>Workout OS</strong><span>Voice Fitness State Machine</span></div>
+          <div class="index-row"><strong>Duxio</strong><span>B2B Acquisition Pipeline</span></div>
+        </div>
+      </div>
+
+      <div class="canvas-card">
+        <div class="canvas-stage" id="canvasStage" title="Move cursor across canvas to trigger ripples">
+          <canvas id="out" width="480" height="500"></canvas>
+        </div>
+        <div class="controls">
+          <div class="mode-pills" id="modePills">
+            <button class="pill active haptic-press" data-mode="dither" type="button">dither</button>
+            <button class="pill haptic-press" data-mode="characters" type="button">binary</button>
+            <button class="pill haptic-press" data-mode="matrix" type="button">matrix</button>
+            <button class="pill haptic-press" data-mode="halfblocks" type="button">halfblocks</button>
+            <button class="pill haptic-press" data-mode="hatch" type="button">hatch</button>
+          </div>
+          <div class="sliders">
+            <label>Cell Size <span id="cellVal">6px</span>
+              <input id="cellRange" type="range" min="4" max="12" value="6" />
+            </label>
+            <label>Face Clarity <span id="maskVal">78%</span>
+              <input id="maskRange" type="range" min="0" max="100" value="78" />
+            </label>
+            <label>Ripple Force <span id="ampVal">3</span>
+              <input id="ampRange" type="range" min="0" max="8" value="3" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="sec-head">
+        <h2>Selected Work</h2>
+        <span>Public repositories on GitHub</span>
+      </div>
+      <div class="grid">
+        <a class="card haptic-press" href="https://github.com/oviraraptosarus/dcuboid-studio">
+          <div>
+            <h3>DCuboid Studio</h3>
+            <p>Turns a client brief or reference URL into checked HTML and editable Elementor Free sections via Playwright and multi-provider routing.</p>
+          </div>
+          <div class="card-foot"><span>Python · FastAPI · React</span><span>View repo →</span></div>
+        </a>
+        <a class="card haptic-press" href="https://github.com/oviraraptosarus/workoutos-v2">
+          <div>
+            <h3>Workout OS</h3>
+            <p>Voice-first fitness and habit tracker built on strict state machines that survive Android Web Speech API failures.</p>
+          </div>
+          <div class="card-foot"><span>TypeScript · Web Speech</span><span>View repo →</span></div>
+        </a>
+        <a class="card haptic-press" href="https://github.com/oviraraptosarus/duxio-client-acquisition-os">
+          <div>
+            <h3>Duxio</h3>
+            <p>B2B client acquisition system covering outbound lookup, scoring, and direct deal pipeline tracking.</p>
+          </div>
+          <div class="card-foot"><span>Python · Pipeline</span><span>View repo →</span></div>
+        </a>
+        <a class="card haptic-press" href="https://github.com/oviraraptosarus/apple-design-system">
+          <div>
+            <h3>Apple Design Catalog</h3>
+            <p>Reproducible reference index of Apple HIG components, spacing rules, and typography tokens linked directly to official sources.</p>
+          </div>
+          <div class="card-foot"><span>HIG · Design Tokens</span><span>View repo →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>"Is this something a multi-trillion dollar company would ship? If it's clumsy, it's rejected."</span>
+      <span>@oviraraptosarus</span>
+    </footer>
+  </div>
+
+  <script>
+    // Tactile feedback: real device vibration + optional crisp 12ms micro-click Web Audio detent
+    let tactileSound = true;
+    let audioCtx = null;
+    function fireHaptic(ms = 10, pitch = 520) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+      if (!tactileSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.018);
+        gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.022);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll(".haptic-press").forEach((el) => {
+      el.addEventListener("pointerdown", () => fireHaptic(9, 540));
+    });
+
+    const soundBtn = document.getElementById("soundToggle");
+    soundBtn.addEventListener("click", () => {
+      tactileSound = !tactileSound;
+      soundBtn.textContent = tactileSound ? "Haptics: On" : "Haptics: Quiet";
+    });
+
+    // Interactive Canvas2D ASCII/Dither Engine
+    const SUBJECTS = [
+      { src: "./assets/vrk-source.jpg", faceMask: true, fx: 0.495, fy: 0.225, rx: 0.215, ry: 0.175, crop: [0.13, 0.03, 0.78, 0.84] },
+      { src: "./assets/minato-obito-source.jpg", faceMask: false, fx: 0.5, fy: 0.45, rx: 0.2, ry: 0.2, crop: [0.08, 0.0, 0.84, 1.0] }
+    ];
+    let subjectIdx = 0;
+
+    const PARAMS = {
+      renderMode: "dither",
+      cellSize: 6,
+      brightness: -3,
+      contrast: 115,
+      edgeEmphasis: 40,
+      tint: "#4f4f4f",
+      tintOpacity: 26,
+      revealStrength: 0.78,
+      rippleAmp: 3,
+      pointerFx: 0.5,
+      pointerFy: 0.35
+    };
+
+    const BAYER4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+    const out = document.getElementById("out");
+    const ctx = out.getContext("2d", { willReadFrequently: true });
+    const sampleCanvas = document.createElement("canvas");
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+    const workCanvas = document.createElement("canvas");
+    const workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+    const faceCanvas = document.createElement("canvas");
+    const faceCtx = faceCanvas.getContext("2d");
+
+    const img = new Image();
+    let ready = false;
+    function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : v | 0; }
+
+    function loadSubject(idx) {
+      ready = false;
+      img.src = SUBJECTS[idx].src;
+    }
+    img.onload = () => { ready = true; };
+    loadSubject(0);
+
+    document.getElementById("swapSubjectBtn").addEventListener("click", () => {
+      subjectIdx = (subjectIdx + 1) % SUBJECTS.length;
+      loadSubject(subjectIdx);
+      fireHaptic(14, 620);
+    });
+
+    document.getElementById("modePills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      PARAMS.renderMode = btn.dataset.mode;
+    });
+
+    const stage = document.getElementById("canvasStage");
+    stage.addEventListener("pointermove", (e) => {
+      const rect = stage.getBoundingClientRect();
+      PARAMS.pointerFx = (e.clientX - rect.left) / rect.width;
+      PARAMS.pointerFy = (e.clientY - rect.top) / rect.height;
+    });
+    stage.addEventListener("pointerdown", () => {
+      PARAMS.rippleAmp = Math.min(9, PARAMS.rippleAmp + 2);
+      setTimeout(() => { PARAMS.rippleAmp = Number(document.getElementById("ampRange").value); }, 260);
+      fireHaptic(12, 460);
+    });
+
+    document.getElementById("cellRange").addEventListener("input", (e) => {
+      PARAMS.cellSize = Number(e.target.value);
+      document.getElementById("cellVal").textContent = PARAMS.cellSize + "px";
+      fireHaptic(5, 680);
+    });
+    document.getElementById("maskRange").addEventListener("input", (e) => {
+      PARAMS.revealStrength = Number(e.target.value) / 100;
+      document.getElementById("maskVal").textContent = e.target.value + "%";
+      fireHaptic(5, 680);
+    });
+    document.getElementById("ampRange").addEventListener("input", (e) => {
+      PARAMS.rippleAmp = Number(e.target.value);
+      document.getElementById("ampVal").textContent = String(PARAMS.rippleAmp);
+      fireHaptic(5, 680);
+    });
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (!ready) return;
+      const W = out.width, H = out.height;
+      const subj = SUBJECTS[subjectIdx];
+      const phaseRad = ((now % 2000) / 2000) * Math.PI * 2;
+      sampleCanvas.width = W; sampleCanvas.height = H;
+      workCanvas.width = W; workCanvas.height = H;
+      faceCanvas.width = W; faceCanvas.height = H;
+
+      const [cx0, cy0, cw0, ch0] = subj.crop;
+      sampleCtx.clearRect(0, 0, W, H);
+      sampleCtx.drawImage(img, img.width * cx0, img.height * cy0, img.width * cw0, img.height * ch0, 0, 0, W, H);
+      const px = sampleCtx.getImageData(0, 0, W, H).data;
+
+      ctx.fillStyle = "#0d1117";
+      ctx.fillRect(0, 0, W, H);
+
+      const s = PARAMS.cellSize;
+      const cols = Math.floor(W / s), rows = Math.floor(H / s);
+      const lums = new Float32Array(cols * rows);
+      const rgbs = new Uint8ClampedArray(cols * rows * 3);
+
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let py = 0; py < s; py++) {
+            const yy = gy * s + py;
+            for (let px2 = 0; px2 < s; px2++) {
+              const idx = (yy * W + gx * s + px2) * 4;
+              sr += px[idx]; sg += px[idx + 1]; sb += px[idx + 2]; cnt++;
+            }
+          }
+          const r = sr / cnt, g = sg / cnt, b = sb / cnt;
+          const ci = gy * cols + gx;
+          rgbs[ci * 3] = r; rgbs[ci * 3 + 1] = g; rgbs[ci * 3 + 2] = b;
+          lums[ci] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        }
+      }
+
+      workCtx.clearRect(0, 0, W, H);
+      const cx = cols * PARAMS.pointerFx, cy = rows * PARAMS.pointerFy;
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const ci = gy * cols + gx;
+          const lum = lums[ci];
+          const nx = (gx / cols - subj.fx) / subj.rx;
+          const ny = (gy / rows - subj.fy) / subj.ry;
+          const fMask = subj.faceMask ? Math.max(0, 1 - Math.hypot(nx, ny)) : 0;
+
+          const lL = lums[gy * cols + Math.max(0, gx - 1)];
+          const lR = lums[gy * cols + Math.min(cols - 1, gx + 1)];
+          const lU = lums[Math.max(0, gy - 1) * cols + gx];
+          const lD = lums[Math.min(rows - 1, gy + 1) * cols + gx];
+          const edge = Math.min(1, Math.hypot(lR - lL, lD - lU) * 1.8) * 0.4;
+
+          const dx = gx - cx, dy = gy - cy;
+          const dist = Math.hypot(dx, dy);
+          const wave = Math.sin(dist * 0.34 - phaseRad);
+          const atten = 1 - fMask * 0.72;
+          const nrm = dist > 0.01 ? 1 / dist : 0;
+          const x = gx * s + dx * nrm * wave * PARAMS.rippleAmp * 0.36 * atten;
+          const y = gy * s + dy * nrm * wave * PARAMS.rippleAmp * 0.36 * atten;
+          const eff = Math.max(0, Math.min(1, lum + edge * 0.2 + wave * 0.05 * atten));
+
+          let r = rgbs[ci * 3], g = rgbs[ci * 3 + 1], b = rgbs[ci * 3 + 2];
+          if (edge > 0.02) {
+            const eb = 1 + edge * 0.5;
+            r = clamp(r * eb + 14 * edge); g = clamp(g * eb + 18 * edge); b = clamp(b * eb + 22 * edge);
+          }
+
+          if (PARAMS.renderMode === "dither") {
+            const ov = Math.hypot((gx / cols - 0.5) * 2, (gy / rows - 0.45) * 2);
+            if (fMask < 0.05 && ov > 0.62 && ((gx + gy) % 3 === 0)) {
+              workCtx.fillStyle = `rgba(${r},${clamp(g + 24)},${clamp(b + 38)},${Math.max(0.2, 0.9 - ov * 0.4).toFixed(2)})`;
+              workCtx.font = `700 ${s + 1}px ui-monospace, monospace`;
+              workCtx.textBaseline = "top";
+              workCtx.fillText(((gx * 3 + gy) & 1) ? "1" : "0", x, y);
+            } else {
+              const sub = s / 2;
+              for (let sy = 0; sy < 2; sy++) {
+                for (let sx = 0; sx < 2; sx++) {
+                  const th = (BAYER4[(gy * 2 + sy) & 3][(gx * 2 + sx) & 3] + 0.5) / 16;
+                  if (eff * 1.18 > th * 0.82) {
+                    workCtx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, 0.45 + eff * 0.65).toFixed(2)})`;
+                    workCtx.fillRect(x + sx * sub, y + sy * sub, sub - 0.35, sub - 0.35);
+                  }
+                }
+              }
+            }
+          } else if (PARAMS.renderMode === "characters") {
+            workCtx.fillStyle = `rgb(${r},${g},${b})`;
+            workCtx.font = `700 ${s + 1}px ui-monospace, monospace`;
+            workCtx.textBaseline = "top";
+            workCtx.fillText(((gx + gy + (eff > 0.45 ? 1 : 0)) & 1) ? "1" : "0", x, y);
+          } else if (PARAMS.renderMode === "matrix") {
+            const ws = Math.abs((gy - (gx * 3 + ((now % 2000) / 100))) % 24);
+            workCtx.fillStyle = `rgb(${clamp(r * 0.25)},${clamp(g * (ws < 3 ? 1.55 : 0.8) + 55 * eff)},${clamp(b * 0.35)})`;
+            workCtx.font = `700 ${s}px ui-monospace, monospace`;
+            workCtx.textBaseline = "top";
+            workCtx.fillText(((gx + gy) & 1) ? "1" : "0", x, y);
+          } else if (PARAMS.renderMode === "halfblocks") {
+            workCtx.fillStyle = `rgb(${r},${g},${b})`;
+            workCtx.fillRect(x, y, s, s * 0.48);
+            workCtx.fillStyle = `rgba(${r},${g},${b},0.72)`;
+            workCtx.fillRect(x, y + s * 0.5, s, s * 0.48);
+          } else {
+            workCtx.strokeStyle = `rgb(${r},${g},${b})`;
+            workCtx.lineWidth = Math.max(0.8, eff * 1.7);
+            workCtx.beginPath(); workCtx.moveTo(x, y + s); workCtx.lineTo(x + s, y); workCtx.stroke();
+          }
+        }
+      }
+
+      ctx.drawImage(workCanvas, 0, 0);
+      if (subj.faceMask && PARAMS.revealStrength > 0) {
+        faceCtx.clearRect(0, 0, W, H);
+        faceCtx.save();
+        const fr = Math.max(W * subj.rx, H * subj.ry);
+        faceCtx.drawImage(sampleCanvas, 0, 0);
+        faceCtx.globalCompositeOperation = "destination-in";
+        const mg = faceCtx.createRadialGradient(W * subj.fx, H * subj.fy, fr * 0.25, W * subj.fx, H * subj.fy, fr * 1.18);
+        mg.addColorStop(0, `rgba(255,255,255,${PARAMS.revealStrength})`);
+        mg.addColorStop(0.65, `rgba(255,255,255,${(PARAMS.revealStrength * 0.48).toFixed(2)})`);
+        mg.addColorStop(1, "rgba(255,255,255,0)");
+        faceCtx.fillStyle = mg;
+        faceCtx.fillRect(0, 0, W, H);
+        faceCtx.restore();
+        ctx.drawImage(faceCanvas, 0, 0);
+      }
+
+      const vig = ctx.createRadialGradient(W * 0.5, H * 0.42, W * 0.24, W * 0.5, H * 0.46, W * 0.62);
+      vig.addColorStop(0, "rgba(13,17,23,0)");
+      vig.addColorStop(0.74, "rgba(13,17,23,0.42)");
+      vig.addColorStop(1, "rgba(13,17,23,0.96)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

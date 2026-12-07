@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 148" width="460" height="148" role="img" aria-label="Duxio Acquisition OS Card">
-  <rect width="460" height="148" rx="12" fill="#0d1117" stroke="#263348" stroke-width="1.2"/>
-  <text x="20" y="28" fill="#c084fc" font-family="ui-monospace, monospace" font-size="10.5" letter-spacing="0.1em">[03 // AUTONOMOUS] B2B REVENUE ENGINE</text>
-  <text x="20" y="56" fill="#f8fafc" font-family="-apple-system, sans-serif" font-size="20" font-weight="700">Duxio Acquisition OS</text>
-  <text x="20" y="80" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="13">End-to-end B2B client acquisition engine with automated</text>
-  <text x="20" y="99" fill="#94a3b8" font-family="-apple-system, sans-serif" font-size="13">prospecting, enrichment &amp; conversion workflows.</text>
-  <rect x="20" y="114" width="64" height="20" rx="4" fill="#1e1633"/><text x="52" y="128" text-anchor="middle" fill="#c084fc" font-family="ui-monospace, monospace" font-size="10">Python</text>
-  <rect x="90" y="114" width="90" height="20" rx="4" fill="#131f33"/><text x="135" y="128" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="10">Automation</text>
-  <rect x="186" y="114" width="76" height="20" rx="4" fill="#131f33"/><text x="224" y="128" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="10">Pipeline</text>
-  <text x="438" y="128" text-anchor="end" fill="#58a6ff" font-family="ui-monospace, monospace" font-size="11.5">OPEN REPO -&gt;</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 140" width="460" height="140" role="img" aria-label="Duxio Acquisition OS">
+  <rect width="460" height="140" rx="12" fill="#0d1117" stroke="#262c36" stroke-width="1.2"/>
+  <text x="22" y="38" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="700">Duxio</text>
+  <text x="22" y="64" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5">B2B client acquisition system covering outbound lookup,</text>
+  <text x="22" y="84" fill="#9ca3af" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5">scoring, and direct deal pipeline tracking.</text>
+  <text x="22" y="116" fill="#6e7681" font-family="ui-monospace, monospace" font-size="11.5">Python · Outreach · Pipeline</text>
+  <text x="438" y="116" text-anchor="end" fill="#58a6ff" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600">View repository →</text>
 </svg>
