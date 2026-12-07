@@ -31,24 +31,21 @@ When a real Android browser or third-party API breaks a demo, patching around th
 
 > "Is this something a multi-trillion dollar company would do? If it's clumsy, it's rejected."
 
-<details>
-<summary>Open Canvas2D shader archive (Minato vs Obito &amp; Portrait Dither)</summary>
-
-Both Canvas2D shaders support live mouse ripple tracking, Bayer `4x4` ordered dither, `binary`, `matrix`, `halfblocks`, and `hatch` modes, with `navigator.vibrate` haptics and optional Web Audio detents inside the interactive HTML pages.
+## Minato vs Obito (Canvas2D Dither Shader)
 
 <p align="center">
-  <a href="assets/minato-obito-ascii.html">
-    <img src="assets/minato-obito-ascii.gif" alt="Minato vs Obito Canvas2D Dither Effect" width="94%" />
+  <a href="https://oviraraptosarus.github.io/oviraraptosarus/#shader-lab">
+    <img src="assets/minato-obito-ascii.gif" alt="Minato vs Obito Canvas2D Dither Effect" width="96%" />
   </a>
 </p>
 
-<p align="center">
-  <a href="assets/minato-obito-ascii.html">Minato vs Obito Shader</a> ·
-  <a href="assets/vrk-portrait-ascii.html">Portrait Shader</a> ·
-  <a href="index.html">Full Landing Page HTML</a>
-</p>
+Built with an 8-step Canvas2D shader implementing Bayer `4x4` ordered dither, binary glyph overlays, Sobel edge emphasis, and a continuous radial ripple wave.
 
-</details>
+<p align="center">
+  <a href="https://oviraraptosarus.github.io/oviraraptosarus/#shader-lab">Run Live in Interactive Playground</a> ·
+  <a href="assets/minato-obito-ascii.html">Minato vs Obito Shader Source</a> ·
+  <a href="assets/vrk-portrait-ascii.html">Portrait Shader Source</a>
+</p>
 
 <hr/>
 

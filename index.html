@@ -356,6 +356,27 @@
       </div>
     </section>
 
+    <section id="shader-lab" style="margin-bottom: 48px;">
+      <div class="sec-head">
+        <h2>Minato vs Obito Shader</h2>
+        <span>Interactive Canvas2D · move cursor for radial ripple</span>
+      </div>
+      <div class="canvas-card">
+        <div class="canvas-stage" id="moStage">
+          <canvas id="moCanvas" width="840" height="472"></canvas>
+        </div>
+        <div class="controls">
+          <div class="mode-pills" id="moPills">
+            <button class="pill active haptic-press" data-mode="dither" type="button">dither</button>
+            <button class="pill haptic-press" data-mode="characters" type="button">binary</button>
+            <button class="pill haptic-press" data-mode="matrix" type="button">matrix</button>
+            <button class="pill haptic-press" data-mode="halfblocks" type="button">halfblocks</button>
+            <button class="pill haptic-press" data-mode="hatch" type="button">hatch</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="foot">
       <span>"Is this something a multi-trillion dollar company would ship? If it's clumsy, it's rejected."</span>
       <span>@oviraraptosarus</span>
@@ -621,6 +642,129 @@
       ctx.fillRect(0, 0, W, H);
     }
     requestAnimationFrame(tick);
+
+    // Independent live renderer for the Minato vs Obito Canvas2D panel
+    (() => {
+      const mc = document.getElementById("moCanvas");
+      const mctx = mc.getContext("2d", { willReadFrequently: true });
+      const ms = document.createElement("canvas");
+      const msctx = ms.getContext("2d", { willReadFrequently: true });
+      const mw = document.createElement("canvas");
+      const mwctx = mw.getContext("2d", { willReadFrequently: true });
+      const mimg = new Image();
+      let mready = false;
+      let mmode = "dither";
+      let mpx = 0.5, mpy = 0.45, mamp = 3;
+
+      mimg.onload = () => { mready = true; };
+      mimg.src = "./assets/minato-obito-source.jpg";
+
+      document.getElementById("moPills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".pill");
+        if (!btn) return;
+        document.querySelectorAll("#moPills .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mmode = btn.dataset.mode;
+      });
+      const mStage = document.getElementById("moStage");
+      mStage.addEventListener("pointermove", (e) => {
+        const r = mStage.getBoundingClientRect();
+        mpx = (e.clientX - r.left) / r.width;
+        mpy = (e.clientY - r.top) / r.height;
+      });
+      mStage.addEventListener("pointerdown", () => {
+        mamp = 7;
+        setTimeout(() => { mamp = 3; }, 260);
+        fireHaptic(12, 460);
+      });
+
+      function moTick(now) {
+        requestAnimationFrame(moTick);
+        if (!mready) return;
+        const W = mc.width, H = mc.height, s = 6;
+        const cols = Math.floor(W / s), rows = Math.floor(H / s);
+        ms.width = W; ms.height = H; mw.width = W; mw.height = H;
+        msctx.drawImage(mimg, 0, 0, W, H);
+        const px = msctx.getImageData(0, 0, W, H).data;
+        mctx.fillStyle = "#0d1117";
+        mctx.fillRect(0, 0, W, H);
+        mwctx.clearRect(0, 0, W, H);
+
+        const lums = new Float32Array(cols * rows);
+        const rgbs = new Uint8ClampedArray(cols * rows * 3);
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            let sr = 0, sg = 0, sb = 0, cnt = 0;
+            for (let py = 0; py < s; py++) {
+              for (let px2 = 0; px2 < s; px2++) {
+                const i = ((gy * s + py) * W + gx * s + px2) * 4;
+                sr += px[i]; sg += px[i + 1]; sb += px[i + 2]; cnt++;
+              }
+            }
+            const r = sr / cnt, g = sg / cnt, b = sb / cnt;
+            const ci = gy * cols + gx;
+            rgbs[ci * 3] = r; rgbs[ci * 3 + 1] = g; rgbs[ci * 3 + 2] = b;
+            lums[ci] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          }
+        }
+        const phase = ((now % 2000) / 2000) * Math.PI * 2;
+        const cx = cols * mpx, cy = rows * mpy;
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            const ci = gy * cols + gx;
+            const lum = lums[ci];
+            const lL = lums[gy * cols + Math.max(0, gx - 1)];
+            const lR = lums[gy * cols + Math.min(cols - 1, gx + 1)];
+            const lU = lums[Math.max(0, gy - 1) * cols + gx];
+            const lD = lums[Math.min(rows - 1, gy + 1) * cols + gx];
+            const edge = Math.min(1, Math.hypot(lR - lL, lD - lU) * 1.9) * 0.4;
+            const dx = gx - cx, dy = gy - cy, d = Math.hypot(dx, dy);
+            const w = Math.sin(d * 0.28 - phase);
+            const n = d > 0.01 ? 1 / d : 0;
+            const x = gx * s + dx * n * w * mamp * 0.42;
+            const y = gy * s + dy * n * w * mamp * 0.42;
+            const eff = Math.max(0, Math.min(1, lum + edge * 0.25 + w * 0.055));
+            let r = rgbs[ci * 3], g = rgbs[ci * 3 + 1], b = rgbs[ci * 3 + 2];
+            if (edge > 0.02) { const eb = 1 + edge * 0.65; r = clamp(r * eb + 18 * edge); g = clamp(g * eb + 18 * edge); b = clamp(b * eb + 18 * edge); }
+
+            if (mmode === "dither") {
+              const sub = s / 2;
+              for (let sy = 0; sy < 2; sy++) {
+                for (let sx = 0; sx < 2; sx++) {
+                  const th = (BAYER4[(gy * 2 + sy) & 3][(gx * 2 + sx) & 3] + 0.5) / 16;
+                  if (eff * 1.15 + edge * 0.45 > th) {
+                    mwctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, 0.35 + eff * 0.72).toFixed(2)})`;
+                    mwctx.fillRect(x + sx * sub, y + sy * sub, sub - 0.35, sub - 0.35);
+                  }
+                }
+              }
+            } else if (mmode === "characters") {
+              mwctx.fillStyle = `rgb(${r},${g},${b})`;
+              mwctx.font = `700 ${s + 1}px ui-monospace, monospace`;
+              mwctx.textBaseline = "top";
+              mwctx.fillText(((gx + gy + (eff > 0.45 ? 1 : 0)) & 1) ? "1" : "0", x, y);
+            } else if (mmode === "matrix") {
+              const ws = Math.abs((gy - (gx * 3 + ((now % 2000) / 100))) % 30);
+              mwctx.fillStyle = `rgb(${clamp(r * 0.2)},${clamp(g * (ws < 4 ? 1.5 : 0.75) + 70 * eff)},${clamp(b * 0.35)})`;
+              mwctx.font = `700 ${s}px ui-monospace, monospace`;
+              mwctx.textBaseline = "top";
+              mwctx.fillText(((gx + gy) & 1) ? "1" : "0", x, y);
+            } else if (mmode === "halfblocks") {
+              mwctx.fillStyle = `rgb(${r},${g},${b})`;
+              mwctx.fillRect(x, y, s, s * 0.48);
+              mwctx.fillStyle = `rgba(${r},${g},${b},0.72)`;
+              mwctx.fillRect(x, y + s * 0.5, s, s * 0.48);
+            } else {
+              mwctx.strokeStyle = `rgb(${r},${g},${b})`;
+              mwctx.lineWidth = Math.max(0.8, eff * 1.7);
+              mwctx.beginPath(); mwctx.moveTo(x, y + s); mwctx.lineTo(x + s, y); mwctx.stroke();
+            }
+          }
+        }
+        mctx.drawImage(mw, 0, 0);
+      }
+      requestAnimationFrame(moTick);
+    })();
   </script>
 </body>
 </html>
