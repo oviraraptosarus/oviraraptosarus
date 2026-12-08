@@ -330,15 +330,6 @@
       vig.addColorStop(1, "rgba(13,17,23,0.96)");
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
-
-      // Subtle animated scanner line + ASCII ID badge baked cleanly inside bottom-left corner
-      const scanY = ((phase * H) % H);
-      const sg = ctx.createLinearGradient(0, scanY - 14, 0, scanY + 14);
-      sg.addColorStop(0, "rgba(88,166,255,0)");
-      sg.addColorStop(0.5, "rgba(88,166,255,0.12)");
-      sg.addColorStop(1, "rgba(88,166,255,0)");
-      ctx.fillStyle = sg;
-      ctx.fillRect(0, scanY - 14, W, 28);
       ctx.restore();
 
       // Crisp rounded border matching hero-copy.svg card frame on GitHub
